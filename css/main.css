@@ -1386,6 +1386,14 @@ body {
     justify-content: center;
     color: #64748b;
     transition: all 0.4s ease;
+    overflow: hidden; /* добавлено */
+}
+
+.card__avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* заполняет круг без искажения пропорций */
+    display: block;
 }
 
 .card__avatar svg {
@@ -2883,7 +2891,7 @@ body {
 }
 /* Стиль банерів Hort Trans */
 body{background:linear-gradient(135deg,transparent 0 6%,#1565c0 6% 9%,transparent 9% 10%,#fff 10% 10.6%,transparent 10.6% 89%,#2ea3f2 89% 92%,transparent 92% 93%,#1565c0 93% 97%,transparent 97%) fixed,linear-gradient(180deg,#0b1f45,#07142e) fixed #07142e}
-.footer__logo,.header__logo img{background:#fff;border-radius:50%}
+.footer__logo,.header__logo img{object-fit:contain}
 .promo{display:flex;flex-wrap:wrap;gap:24px;justify-content:center;align-items:flex-start;padding:48px 16px;position:relative;z-index:1}
 .promo img{width:100%;max-width:420px;height:auto;border-radius:18px;box-shadow:0 12px 40px rgba(0,0,0,.45)}
 .promo img.promo__qr{max-width:240px;align-self:center}
@@ -2914,3 +2922,16 @@ body{background:linear-gradient(135deg,transparent 0 6%,#1565c0 6% 9%,transparen
 .db-card img{width:100%;height:190px;object-fit:cover;border-radius:10px;white-space:normal}
 .db-card a{display:block;color:#2ea3f2;font-weight:700}
 @media (min-width:769px) and (max-width:1400px){.header{padding-left:20px;padding-right:20px}.header__menu{gap:14px}.header__menu__link{font-size:13px}}
+.footer__logo{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 8px rgba(255,255,255,.6))}
+.db-grid[data-db="partners"] img{object-fit:contain}
+@media (min-width:769px){.header__menu{flex-wrap:wrap;justify-content:flex-end;row-gap:8px}}
+.db-page h2{margin:28px 0 8px}
+.tr-scroll{overflow-x:auto}
+.tr-table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}
+.tr-table th{background:#1565c0;color:#fff}
+.tr-table th,.tr-table td{padding:10px;border-bottom:1px solid rgba(46,163,242,.3);text-align:left}
+@media (min-width:1700px) {
+    .header { padding-left: 40px; padding-right: 40px; }
+    .header__menu { flex-wrap: nowrap; gap: 34px; }
+    .header__menu__link { white-space: nowrap; }
+}
