@@ -1,6 +1,7 @@
 document.addEventListener('DOMContentLoaded', function () {
     const form = document.getElementById('applyForm') || document.querySelector('form');
-    const webhookURL = "https://discord.com/api/webhooks/1427264090354745396/JkGW9Nk3ZKDeviwRzug8b4YqZMiFrqcQql5JNqvOX3kLAFJnOESzKsm7n6-yQG9Dwo0m";
+    // Адреса веб-застосунку Google Apps Script (закінчується на /exec)
+    const APPLY_URL = 'https://script.google.com/macros/s/AKfycbwkCe3bMRWA1TFx02IUckcO1cTL1PQj2jWt4boyhieYZBC2s8KGAp-bY_1AacUpqrE/exec';
     let isSubmitting = false;
 
     form.querySelectorAll('input, textarea').forEach(input => {
@@ -67,32 +68,25 @@ document.addEventListener('DOMContentLoaded', function () {
         const experience = document.getElementById('experience')?.value || '';
         const reason = document.getElementById('reason')?.value || '';
 
-        const message = `📥 **Нова заявка на вступ до компанії**:
-👤 Ім'я: ${name}
-🎂 Вік: ${age}
-🆔 TruckersMP ID: ${truckersmp}
-💬 Discord Username: ${discord}
-🚛 Досвід у вантажоперевезеннях: ${experience}
-❓ Чому хоче приєднатися: ${reason}
-🕒 Дата: ${new Date().toLocaleString('uk-UA')}`;
+        const data = { name, age, truckersmp, discord, experience, reason };
 
-        fetch(webhookURL, {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
-                username: "Hort Trans UA - Заявки на вступ",
-                content: message,
-            }),
-        }).then(response => {
-            if (response.ok) {
+        if (!APPLY_URL) {
+            alert('Прийом заявок ще не налаштований.');
+            isSubmitting = false;
+            return;
+        }
+
+        fetch(APPLY_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(data),
+        }).then(res => res.json()).then(response => {
+            if (!response.ok) throw new Error(response.error);
                 localStorage.setItem('lastFormSubmit', new Date().toISOString());
                 const successContainer = document.querySelector('.container__form-sended');
                 if (successContainer) successContainer.style.display = 'flex';
                 window.scrollTo({ top: 0, behavior: 'smooth' });
                 form.reset();
-            }
         }).catch(error => {
             console.error(error);
             alert("Сталася помилка при відправці заявки.");

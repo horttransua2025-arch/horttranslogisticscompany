@@ -37,6 +37,8 @@ document.addEventListener('DOMContentLoaded', async () => {
             `${img(photo, title)}<small>${esc(date)}</small><h3>${esc(title)}</h3><p>${esc(text)}</p>${link(more, 'Детальніше')}`,
         gallery: ([photo, caption, author]) =>
             `${link(photo, img(photo, caption))}<p>${esc(caption)}</p><small>${esc(author)}</small>`,
+        partners: ([name, logo, site, about]) =>
+            `${img(logo, name)}<h3>${esc(name)}</h3><p>${esc(about)}</p>${link(site, 'Перейти')}`,
         rules: ([num, title, text]) => `<h3>${esc(num)}. ${esc(title)}</h3><p>${esc(text)}</p>`
     };
 

@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', async () => {
-    const VTC_ID = 82292;
+    const VTC_ID = 94234;
     const viewport = document.getElementById('marquee-viewport');
     const skeleton = document.getElementById('marquee-skeleton');
 

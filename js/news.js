@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', async () => {
-    const VTC_ID = 82292;
+    const VTC_ID = 94234;
     const TARGET_URL = `https://truckersmp.com/vtc/${VTC_ID}`;
     const grid = document.getElementById('news-grid');
     const skeleton = document.getElementById('news-skeleton');

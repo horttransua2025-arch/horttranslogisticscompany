@@ -1,5 +1,5 @@
 document.addEventListener('DOMContentLoaded', async () => {
-    const VTC_ID = 82292;
+    const VTC_ID = 94234;
 
     const sliderContainer = document.querySelector('.tp-banner-container');
     if (!sliderContainer) return;
