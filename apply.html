@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hort Trans UA | HTUA VTC</title>
+    <title>HTLC | Вступити до нас</title>
     <link rel="short icon" href="images/logo.png">
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;900&family=Russo+One&display=swap"
         rel="stylesheet">
@@ -21,8 +21,8 @@
     </div>
 
     <header class="header">
-        <a class="header__logo" href="https://htua-company.github.io/htua.vtc/">
-            <span class="logo__text">HORT TRANS UA <span class="blue__accent">VTC</span></span>
+        <a class="header__logo" href="https://horttransua2025-arch.github.io/horttranslogisticscompany/">
+            <span class="logo__text">HORT TRANS LOGISTICS <span class="blue__accent">COMPANY</span></span>
         </a>
 
         <button class="header__burger" aria-label="Toggle menu">
@@ -33,7 +33,7 @@
 
         <nav class="header__nav">
             <ul class="header__menu">
-                <li><a href="https://htua-company.github.io/htua.vtc/" class="header__menu__link">Головна</a></li>
+                <li><a href="https://horttransua2025-arch.github.io/horttranslogisticscompany/" class="header__menu__link">Головна</a></li>
                 <li><a href="apply" class="header__menu__link header__menu__link__active">Вступити до нас</a></li>
                 <li><a href="team" class="header__menu__link">Команда</a></li>
                 <li><a href="events" class="header__menu__link">Події</a></li>
@@ -42,13 +42,15 @@
                 <li><a href="news" class="header__menu__link">Новини</a></li>
                 <li><a href="photos" class="header__menu__link">Фото</a></li>
                 <li><a href="rules" class="header__menu__link">Правила</a></li>
+                <li><a href="partners" class="header__menu__link">Партнери</a></li>
+                <li><a href="tracker" class="header__menu__link">Hort Tracker</a></li>
             </ul>
         </nav>
     </header>
 
     <section class="apply">
         <div class="apply__container">
-            <h1 class="apply__title">Вступити до <span class="blue__accent">HTUA VTC</span></h1>
+            <h1 class="apply__title">Вступити до <span class="blue__accent">HTLC VTC</span></h1>
             <p class="apply__subtitle">Заповніть анкету нижче, щоб стати частиною нашої родини</p>
 
             <div class="apply__info-row">
@@ -132,12 +134,12 @@
                                 </svg>
                                 Ваше ім'я
                             </label>
-                            <input type="text" class="form__input" placeholder="Введіть ваше ім'я" required>
+                            <input id="userName" type="text" class="form__input" placeholder="Введіть ваше ім'я" required>
                         </div>
 
                         <div class="form__group">
                             <label class="form__label">Ваш повний вік</label>
-                            <input type="number" class="form__input" placeholder="напр., 18" min="1" required>
+                            <input id="age" type="number" class="form__input" placeholder="напр., 18" min="1" required>
                         </div>
 
                         <div class="form__group">
@@ -151,7 +153,7 @@
                                 </svg>
                                 TruckersMP ID
                             </label>
-                            <input type="text" class="form__input" placeholder="напр., 1234567" required>
+                            <input id="truckersmpId" type="text" class="form__input" placeholder="напр., 1234567" required>
                         </div>
 
                         <div class="form__group">
@@ -162,7 +164,7 @@
                                 </svg>
                                 Discord Username
                             </label>
-                            <input type="text" class="form__input" placeholder="напр., htua_driver" required>
+                            <input id="usernameDiscord" type="text" class="form__input" placeholder="напр., htlc_driver" required>
                             <span class="form__hint">Вкажіть ваш унікальний нікнейм користувача без символу @.</span>
                         </div>
                     </div>
@@ -172,13 +174,13 @@
 
                         <div class="form__group">
                             <label class="form__label">Досвід у вантажоперевезеннях</label>
-                            <textarea class="form__textarea"
+                            <textarea id="experience" class="form__textarea"
                                 placeholder="Розкажіть про свій досвід з ETS2/ATS та TruckersMP..." required></textarea>
                         </div>
 
                         <div class="form__group">
-                            <label class="form__label">Чому ви хочете приєднатися до Hort Trans UA VTC?</label>
-                            <textarea class="form__textarea"
+                            <label class="form__label">Чому ви хочете приєднатися до Hort Trans Logistics Company?</label>
+                            <textarea id="reason" class="form__textarea"
                                 placeholder="Поділіться своєю мотивацією для вступу до нашої спільноти..."
                                 required></textarea>
                         </div>
@@ -205,7 +207,7 @@
                 <div class="footer__column">
                     <div class="footer__column-title">Навігація</div>
                     <ul>
-                        <li><a href="https://htua-company.github.io/htua.vtc/">Головна</a></li>
+                        <li><a href="https://horttransua2025-arch.github.io/horttranslogisticscompany/">Головна</a></li>
                         <li><a href="apply">Вступити до нас</a></li>
                         <li><a href="team">Команда</a></li>
                         <li><a href="gallery">Галерея</a></li>
