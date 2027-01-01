@@ -50,12 +50,18 @@ document.addEventListener('DOMContentLoaded', async () => {
     };
 
     // Партнери з TruckersMP (файл data/partners.json створює pages.yml)
+    const findPartnerships = node => {
+        if (!node || typeof node !== 'object') return [];
+        if (node.sender && node.receiver) return [node];
+        return Object.values(node).flatMap(findPartnerships);
+    };
+
     const loadTmp = async () => {
         const res = await fetch('data/partners.json', { cache: 'no-cache' });
         if (!res.ok) throw new Error(res.status);
         const json = await res.json();
-        return (json.response?.[0]?.partners || []).map(p => {
-            const vtc = p.sender.id === 94234 ? p.receiver : p.sender;
+        return findPartnerships(json.response).map(p => {
+            const vtc = Number(p.sender.id) === 94234 ? p.receiver : p.sender;
             return [vtc.name, vtc.logo, `https://truckersmp.com/vtc/${vtc.id}`, ''];
         });
     };

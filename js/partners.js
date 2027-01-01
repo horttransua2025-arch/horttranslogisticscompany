@@ -94,8 +94,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     }
 
+    const findPartnerships = node => {
+        if (!node || typeof node !== 'object') return [];
+        if (node.sender && node.receiver) return [node];
+        return Object.values(node).flatMap(findPartnerships);
+    };
+
     function mapPartnership(partnership) {
-        const other = partnership.sender.id === VTC_ID ? partnership.receiver : partnership.sender;
+        const other = Number(partnership.sender.id) === VTC_ID ? partnership.receiver : partnership.sender;
         return {
             id: other.id,
             name: other.name,
@@ -122,7 +128,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const json = await response.json();
         if (json.error) throw new Error('API returned an error');
 
-        const partners = (json.response?.[0]?.partners || []).map(mapPartnership);
+        const partners = findPartnerships(json.response).map(mapPartnership);
         try { localStorage.setItem(CACHE_KEY, JSON.stringify(partners)); } catch (e) {}
         if (!shown) renderMarqueeTrack(partners);
     } catch (error) {
