@@ -1,5 +1,6 @@
 document.addEventListener('DOMContentLoaded', async () => {
     const VTC_ID = 94234;
+    const CACHE_KEY = 'vtc-partners';
     const viewport = document.getElementById('marquee-viewport');
     const skeleton = document.getElementById('marquee-skeleton');
 
@@ -86,7 +87,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), timeoutMs);
         try {
-            const response = await fetch(url, { cache: 'no-store', signal: controller.signal });
+            const response = await fetch(url, { cache: 'no-cache', signal: controller.signal });
             return response;
         } finally {
             clearTimeout(timer);
@@ -103,22 +104,29 @@ document.addEventListener('DOMContentLoaded', async () => {
         };
     }
 
+    // 1. Миттєво показуємо збережене з минулого візиту
+    let shown = false;
     try {
-        const response = await fetchWithTimeout(`https://api.truckersmp.com/v2/vtc/${VTC_ID}/partners`, 8000);
+        const cached = JSON.parse(localStorage.getItem(CACHE_KEY));
+        if (cached?.length) {
+            renderMarqueeTrack(cached);
+            shown = true;
+        }
+    } catch (e) {}
+
+    // 2. Оновлюємо дані (нові побачать одразу або при наступному візиті)
+    try {
+        const response = await fetchWithTimeout('data/partners.json', 8000);
         if (!response.ok) throw new Error(`API request failed with status ${response.status}`);
 
         const json = await response.json();
         if (json.error) throw new Error('API returned an error');
 
-        const partnerships = json.response?.[0]?.partners || [];
-        const mappedPartners = partnerships.map(mapPartnership);
-
-        if (mappedPartners.length === 0) throw new Error('No partners returned');
-
-        renderMarqueeTrack(mappedPartners);
-
+        const partners = (json.response?.[0]?.partners || []).map(mapPartnership);
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(partners)); } catch (e) {}
+        if (!shown) renderMarqueeTrack(partners);
     } catch (error) {
         console.error('Partners marquee failed:', error);
-        renderMarqueeTrack([]);
+        if (!shown) renderMarqueeTrack([]);
     }
 });

@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', async () => {
     const VTC_ID = 94234;
-    const TARGET_URL = `https://truckersmp.com/vtc/${VTC_ID}`;
+    const CACHE_KEY = 'vtc-news';
     const grid = document.getElementById('news-grid');
     const skeleton = document.getElementById('news-skeleton');
     if (!grid) return;
@@ -51,33 +51,22 @@ document.addEventListener('DOMContentLoaded', async () => {
         return card;
     }
 
-    function parseNews(doc) {
-        const blocks = doc.querySelectorAll('.news-v2-desc');
-        const items = [];
+    function esc(value) {
+        const div = document.createElement('div');
+        div.textContent = value || '';
+        return div.innerHTML;
+    }
 
-        blocks.forEach(block => {
-            const titleEl = block.querySelector('h3 a');
-            const excerptEl = block.querySelector('p.break-all');
-            const smallEl = block.querySelector('small');
-            const pinEl = block.querySelector('.fa-thumbtack');
-            const authorEl = block.querySelector('small a');
-
-            if (!titleEl) return;
-
-            const rawDate = smallEl ? smallEl.textContent : '';
-            const dateMatch = rawDate.match(/(\d{1,2}\s\w+\s\d{2}:\d{2}|\d{1,2}\s\w+\s\d{4}|\d{1,2}\s\w+)/);
-
-            items.push({
-                title: titleEl.textContent.trim(),
-                url: titleEl.getAttribute('href'),
-                excerpt: excerptEl ? excerptEl.textContent.trim() : '',
-                date: dateMatch ? dateMatch[0].trim() : '—',
-                author: authorEl ? authorEl.textContent.trim() : '—',
-                pinned: !!pinEl
-            });
-        });
-
-        return items;
+    function mapNews(n) {
+        const date = new Date(n.published_at.replace(' ', 'T') + 'Z');
+        return {
+            title: esc(n.title),
+            url: `https://truckersmp.com/vtc/${VTC_ID}/news/${Number(n.id)}`,
+            excerpt: esc(n.content_summary),
+            date: date.toLocaleDateString('uk-UA', { day: 'numeric', month: 'long', year: 'numeric' }),
+            author: esc(n.author),
+            pinned: !!n.pinned
+        };
     }
 
     function render(items) {
@@ -90,33 +79,32 @@ document.addEventListener('DOMContentLoaded', async () => {
         items.forEach(item => grid.appendChild(buildCard(item)));
     }
 
-    async function fetchHtml(url) {
-        const res = await fetch(url);
+    // 1. Миттєво показуємо збережене з минулого візиту
+    let shown = false;
+    try {
+        const cached = JSON.parse(localStorage.getItem(CACHE_KEY));
+        if (cached?.length) {
+            render(cached.map(mapNews));
+            shown = true;
+        }
+    } catch (e) {}
+
+    // 2. Оновлюємо свіжими даними
+    try {
+        const res = await fetch('data/news.json', { cache: 'no-cache', signal: AbortSignal.timeout(8000) });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.text();
-    }
+        const json = await res.json();
+        if (json.error) throw new Error('API returned an error');
 
-    const proxies = [
-        () => fetchHtml(`https://api.allorigins.win/raw?url=${encodeURIComponent(TARGET_URL)}`),
-        () => fetchHtml(`https://corsproxy.io/?${encodeURIComponent(TARGET_URL)}`),
-        () => fetchHtml(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(TARGET_URL)}`),
-    ];
-
-    const parser = new DOMParser();
-
-    for (const proxy of proxies) {
-        try {
-            const html = await proxy();
-            const doc = parser.parseFromString(html, 'text/html');
-            const items = parseNews(doc);
-            if (items.length === 0) throw new Error('No news found');
-            render(items);
-            return;
-        } catch (e) {
-            console.warn('News proxy failed:', e.message);
+        const news = (json.response?.news || []).sort((a, b) =>
+            b.pinned - a.pinned || b.published_at.localeCompare(a.published_at));
+        render(news.map(mapNews));
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(news)); } catch (e) {}
+    } catch (error) {
+        console.error('News failed:', error);
+        if (!shown) {
+            if (skeleton) skeleton.remove();
+            grid.innerHTML = '<p class="news-section__empty">Не вдалося завантажити новини</p>';
         }
     }
-
-    if (skeleton) skeleton.remove();
-    grid.innerHTML = '<p class="news-section__empty">Не вдалося завантажити новини</p>';
 });
