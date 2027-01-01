@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="uk"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hort Trans</title>
+<link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="app-192.png">
+<meta name="theme-color" content="#07142e">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600&family=Russo+One&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#07142e;color:#fff;font:16px 'Exo 2',sans-serif;padding:env(safe-area-inset-top) 0 90px}
+header,main{padding:12px 16px;max-width:600px;margin:auto}h1{font:22px 'Russo One',sans-serif;margin:0;color:#2ea3f2}
+input,button{font:inherit;border-radius:6px;border:1px solid #1f6fb0;padding:12px;background:#0f2350;color:#fff}
+input{width:100%;margin-bottom:10px}button{background:#0072ff;cursor:pointer}button.alt{background:none;color:#2ea3f2}
+.row{border-bottom:1px solid #1f3a6b;padding:12px 0;white-space:pre-line}.row button{margin:8px 8px 0 0;padding:8px 12px}.row b{color:#2ea3f2}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;overflow-x:auto;background:#0f2350;padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1 0 auto;background:none;border:0;color:#94a3b8;margin:0 2px}nav button.on{color:#fff;background:#0072ff}
+</style></head><body>
+<header><h1>Hort Trans</h1></header><main id="m"></main><nav id="n"></nav>
+<script src="js/config.js"></script>
+<script>
+const SHEET='https://docs.google.com/spreadsheets/d/e/2PACX-1vS5NyXXu9G7GcKPyl4eABBhoNTzJlG40Wukz-k5QTq6U4YLNrkc3f196JS3Mw2lHuOlxgKi8IwU1ST6/pub?single=true&output=csv&gid=';
+const m=document.getElementById('m'),n=document.getElementById('n');
+const get=k=>{try{return localStorage.getItem(k)}catch(e){return null}},put=(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}};
+let token=get('ht'),admin=false,current='';
+const el=(tag,text,parent=m)=>{const e=document.createElement(tag);e.textContent=text||'';parent.append(e);return e};
+const btn=(text,fn,parent=m,cls='')=>{const b=el('button',text,parent);b.className=cls;b.onclick=fn;return b};
+async function api(action,data={}){
+  const r=await(await fetch(TRACKER_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({...data,action,token})})).json();
+  if(!r.ok)throw new Error(r.error||'Помилка сервера');return r}
+function csv(t){const rows=[[]];let c='',q=false;for(let i=0;i<t.length;i++){const x=t[i];
+  if(q){if(x=='"'){if(t[i+1]=='"'){c+=x;i++}else q=false}else c+=x}
+  else if(x=='"')q=true;else if(x==','){rows.at(-1).push(c);c=''}else if(x=='\n'){rows.at(-1).push(c);c='';rows.push([])}else if(x!='\r')c+=x}
+  rows.at(-1).push(c);return rows}
+const sheet=async gid=>csv(await(await fetch(SHEET+gid)).text()).slice(1).filter(r=>r[0]);
+const row=text=>{const d=el('div',text);d.className='row';return d};
+
+const tabs={
+ 'Заявки':async v=>{const {users}=await api('admin_list');if(v!=current)return;m.textContent='';
+  users.sort((a,b)=>(b[2]=='Очікує')-(a[2]=='Очікує')).forEach(([login,nick,role])=>{
+   const d=row(`${nick} (${login})\n${role}`);
+   const act=(text,op,cls)=>btn(text,async()=>{if(op=='delete'&&!confirm('Видалити '+login+'?'))return;
+     try{await api('admin_set',{login,op});open(v)}catch(e){alert(e.message)}},d,cls);
+   if(role=='Очікує')act('Прийняти','driver');
+   if(role=='Водій')act('Зробити адміном','admin','alt');
+   act(role=='Очікує'?'Відхилити':'Видалити','delete','alt')})},
+ 'Рейтинг':async v=>{const {drivers}=await api('drivers');if(v!=current)return;m.textContent='';
+  drivers.forEach((d,i)=>row(`${i+1}. ${d[0]}\n${d[2]} доставок, ${d[3]} км`))},
+ 'Коди':async v=>{const {codes}=await api('codes');if(v!=current)return;m.textContent='';
+  if(!codes.length)row('Кодів ще немає');
+  codes.forEach(c=>{const d=row(`${c[3]}\nПричіп: ${c[4]}\n${c[2]}, ${c[0]}`);
+   btn('Копіювати код',e=>navigator.clipboard.writeText(c[0]).then(()=>e.target.textContent='Скопійовано'),d)})},
+ 'Новини':async v=>{const r=await sheet('597157848');if(v!=current)return;m.textContent='';r.forEach(x=>row(`${x[1]}\n${x[0]}\n\n${x[2]||''}`))},
+ 'Правила':async v=>{const r=await sheet('1069877017');if(v!=current)return;m.textContent='';r.forEach(x=>row(`${x[0]}. ${x[1]}\n${x[2]||''}`))}
+};
+async function open(name){current=name;[...n.children].forEach(b=>b.className=b.textContent==name?'on':'');
+  m.textContent='Завантаження…';try{await tabs[name](name)}catch(e){if(current!=name)return;m.textContent=e.message;btn('Повторити',()=>open(name));
+  if(e.message=='Увійдіть знову')logout()}}
+function logout(){token=null;put('ht');login()}
+async function start(){
+  try{await api('admin_list');admin=true}catch(e){admin=false;if(e.message=='Увійдіть знову')return logout()}
+  n.textContent='';Object.keys(tabs).filter(t=>admin||t!='Заявки').forEach(t=>btn(t,()=>open(t),n));btn('Вийти',logout,n);
+  open(admin?'Заявки':'Рейтинг')}
+function login(reg=false){current='';n.textContent='';m.textContent='';
+  const field=(ph,type='text')=>{const i=el('input');i.placeholder=ph;i.type=type;i.autocapitalize='off';return i};
+  const l=field('Логін (латиницею)'),nick=reg&&field('Нік у TruckersMP'),p=field('Пароль','password');
+  btn(reg?'Зареєструватися':'Увійти',async()=>{try{
+    const r=await api(reg?'register':'login',{login:l.value.trim(),password:p.value,nick:nick&&nick.value.trim()});
+    if(reg){alert(r.message);return login()}token=r.token;put('ht',token);start()}catch(e){alert(e.message)}});
+  btn(reg?'Уже є акаунт':'Реєстрація',()=>login(!reg),m,'alt')}
+token?start():login(location.search=='?reg');
+</script></body></html>
