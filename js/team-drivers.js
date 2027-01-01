@@ -82,11 +82,8 @@ document.addEventListener('DOMContentLoaded', () => {
     async function show() {
         try {
             if (!token) {
-                const data = await (await fetch(TRACKER_URL)).json();
                 box.textContent = '';
                 form(false);
-                const t = table(box, ['№', 'Нік']);
-                data.drivers.forEach((d, i) => { const tr = add(t, 'tr'); add(tr, 'td', i + 1); add(tr, 'td', d.nick); });
                 return;
             }
             const data = await api('team');
