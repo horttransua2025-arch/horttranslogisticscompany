@@ -28,7 +28,7 @@ jobs:
       - name: Fetch TruckersMP data
         run: |
           mkdir -p data
-          for type in news partners; do
+          for type in news partners members; do
             curl -fsS --retry 3 --max-time 20 "https://api.truckersmp.com/v2/vtc/94234/$type" -o "data/$type.json"
             jq -e '.error == false' "data/$type.json" > /dev/null
           done
