@@ -1,6 +1,6 @@
 document.addEventListener('DOMContentLoaded', async () => {
     const VTC_ID = 94234;
-    const CACHE_KEY = 'vtc-partners';
+    const CACHE_KEY = 'vtc-partners-v2';
     const viewport = document.getElementById('marquee-viewport');
     const skeleton = document.getElementById('marquee-skeleton');
 
@@ -27,6 +27,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             img.src = partner.logo;
             img.alt = partner.name;
             img.loading = 'lazy';
+            img.referrerPolicy = 'no-referrer';
 
             img.addEventListener('error', function handleImgError() {
                 img.removeEventListener('error', handleImgError);
@@ -110,6 +111,46 @@ document.addEventListener('DOMContentLoaded', async () => {
         };
     }
 
+    // Партнери з Google Таблиці (ті самі, що на вкладці «Партнери»)
+    function parseCsv(text) {
+        const rows = [[]];
+        let cell = '', quoted = false;
+        for (let i = 0; i < text.length; i++) {
+            const c = text[i];
+            if (quoted) {
+                if (c !== '"') cell += c;
+                else if (text[i + 1] === '"') { cell += '"'; i++; }
+                else quoted = false;
+            } else if (c === '"') quoted = true;
+            else if (c === ',' || c === '\n') {
+                rows[rows.length - 1].push(cell.trim());
+                cell = '';
+                if (c === '\n') rows.push([]);
+            } else if (c !== '\r') cell += c;
+        }
+        rows[rows.length - 1].push(cell.trim());
+        return rows.slice(1).filter(r => r[0]);
+    }
+
+    const isUrl = value => /^https?:\/\//i.test(value || '');
+
+    async function loadSheet() {
+        const response = await fetchWithTimeout(SHEETS.partners, 8000);
+        if (!response.ok) throw new Error(`Sheet failed with status ${response.status}`);
+        return parseCsv(await response.text()).map(([name, logo, site]) => ({
+            name,
+            logo: isUrl(logo) ? logo : '',
+            url: isUrl(site) ? site : 'partners'
+        }));
+    }
+
+    async function loadTmp() {
+        const response = await fetchWithTimeout('data/partners.json', 8000);
+        if (!response.ok) throw new Error(`data/partners.json: ${response.status}`);
+        const json = await response.json();
+        return findPartnerships(json.response).map(mapPartnership);
+    }
+
     // 1. Миттєво показуємо збережене з минулого візиту
     let shown = false;
     try {
@@ -120,19 +161,15 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
     } catch (e) {}
 
-    // 2. Оновлюємо дані (нові побачать одразу або при наступному візиті)
-    try {
-        const response = await fetchWithTimeout('data/partners.json', 8000);
-        if (!response.ok) throw new Error(`API request failed with status ${response.status}`);
+    // 2. Оновлюємо дані. Якщо одне джерело не відповіло, показуємо друге
+    const results = await Promise.allSettled([loadSheet(), loadTmp()]);
+    results.forEach(r => r.reason && console.error('Partners marquee:', r.reason));
+    const [own, tmp] = results.map(r => r.value || []);
+    const names = new Set(own.map(p => p.name.toLowerCase()));
+    const partners = own.concat(tmp.filter(p => !names.has(p.name.toLowerCase())));
 
-        const json = await response.json();
-        if (json.error) throw new Error('API returned an error');
-
-        const partners = findPartnerships(json.response).map(mapPartnership);
+    if (partners.length) {
         try { localStorage.setItem(CACHE_KEY, JSON.stringify(partners)); } catch (e) {}
-        if (!shown) renderMarqueeTrack(partners);
-    } catch (error) {
-        console.error('Partners marquee failed:', error);
-        if (!shown) renderMarqueeTrack([]);
     }
+    if (!shown) renderMarqueeTrack(partners);
 });
