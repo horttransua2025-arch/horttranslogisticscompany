@@ -3,7 +3,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (!box) return;
     const type = box.dataset.db;
     const say = text => { box.innerHTML = `<p>${text}</p>`; };
-    if (!SHEETS[type]) return say('Розділ ще не підключено.');
+    if (!SHEETS[type] && type !== 'partners') return say('Розділ ще не підключено.');
 
     const parse = text => {
         const rows = [[]];
@@ -42,10 +42,43 @@ document.addEventListener('DOMContentLoaded', async () => {
         rules: ([num, title, text]) => `<h3>${esc(num)}. ${esc(title)}</h3><p>${esc(text)}</p>`
     };
 
-    try {
+    const loadSheet = async () => {
+        if (!SHEETS[type]) return [];
         const res = await fetch(SHEETS[type], { cache: 'no-store' });
         if (!res.ok) throw new Error(res.status);
-        const rows = parse(await res.text());
+        return parse(await res.text());
+    };
+
+    // Партнери з TruckersMP (файл data/partners.json створює pages.yml)
+    const loadTmp = async () => {
+        const res = await fetch('data/partners.json', { cache: 'no-cache' });
+        if (!res.ok) throw new Error(res.status);
+        const json = await res.json();
+        return (json.response?.[0]?.partners || []).map(p => {
+            const vtc = p.sender.id === 94234 ? p.receiver : p.sender;
+            return [vtc.name, vtc.logo, `https://truckersmp.com/vtc/${vtc.id}`, ''];
+        });
+    };
+
+    // Повтором вважаємо ту саму назву або посилання на ту саму VTC; запис із таблиці має перевагу
+    const merge = (own, tmp) => {
+        const vtcId = s => (String(s || '').match(/truckersmp\.com\/vtc\/(\d+)/i) || [])[1];
+        const same = (a, b) => a[0].toLowerCase() === b[0].toLowerCase() ||
+            (vtcId(a[2]) && vtcId(a[2]) === vtcId(b[2]));
+        return own.concat(tmp.filter(t => !own.some(o => same(o, t))));
+    };
+
+    try {
+        let rows;
+        if (type === 'partners') {
+            // Якщо одне з джерел не відповіло, показуємо друге
+            const [own, tmp] = await Promise.allSettled([loadSheet(), loadTmp()]);
+            [own, tmp].forEach(r => r.reason && console.error(r.reason));
+            if (own.reason && tmp.reason) throw own.reason;
+            rows = merge(own.value || [], tmp.value || []);
+        } else {
+            rows = await loadSheet();
+        }
         if (type === 'news') rows.reverse();
         if (!rows.length) return say('Тут поки порожньо.');
         box.innerHTML = rows.map(r => `<article class="db-card">${view[type](r)}</article>`).join('');
