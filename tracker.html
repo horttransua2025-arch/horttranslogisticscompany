@@ -9,6 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;900&family=Russo+One&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/tracker.css">
     <script src="js/js.js" defer></script>
     <script src="js/config.js" defer></script>
     <script src="js/tracker.js" defer></script>
@@ -51,17 +52,31 @@
         </nav>
     </header>
 
+    <div id="tb-shade" hidden></div>
+        <nav id="tb-menu"><strong>Hort Tracker</strong><a href="#home" data-page="home">Головна сторінка</a><a href="#log" data-page="log">Бортовий журнал</a><a href="#profile" data-page="profile">Профіль компанії</a><a href="#staff" data-page="staff">Водії</a><a href="#stats" data-page="stats">Статистика</a><a href="#feed" data-page="feed">Журнал активності</a><a href="#cabinet" data-page="cabinet">Кабінет водія</a><a href="#download" data-page="download">Завантажити трекер</a></nav>
+
     <main class="db-page">
-        <h1 class="events__title">Hort Tracker</h1>
-        <div class="btns">
-            <a href="https://github.com/horttransua2025-arch/HortTracker/releases/latest/download/HortTracker-Setup.exe">
-                Завантажити трекер для Windows</a>
+        <div class="tb-bar">
+            <button type="button" id="tb-open" aria-label="Меню трекера" aria-expanded="false">☰</button>
+            <h1 id="tb-title">Hort Tracker</h1>
         </div>
-        <p>Для ETS 2 та ATS. Встановіть один раз, далі трекер оновлюється сам.</p>
-        <h2>Кабінет водія</h2>
-        <div id="team"></div>
-        <div id="daily"></div>
-        <div id="tracker"><p>Завантаження…</p></div>
+
+        <section data-view="home"><div id="overview"><p>Завантаження…</p></div><div id="daily"></div></section>
+        <section data-view="log" hidden></section>
+        <section data-view="profile" hidden>
+            <img src="images/logo.png" alt="Hort Trans" width="160">
+            <h2>Hort Trans Logistics Company [HTLC]</h2>
+            <p>Міжнародна віртуальна транспортна компанія в Euro Truck Simulator 2. Ми об’єднуємо гравців з усього світу, щоб розвивати віртуальну логістику та створювати активну міжнародну спільноту.</p>
+            <p><a href="https://discord.gg/fbXsSF5Czy">Наш Discord</a> · <a href="rules">Правила</a> · <a href="apply">Вступити до нас</a></p>
+        </section>
+        <section data-view="staff" hidden></section>
+        <section data-view="stats" hidden></section>
+        <section data-view="feed" hidden></section>
+        <section data-view="cabinet" hidden><div id="team"></div></section>
+        <section data-view="download" hidden>
+            <div class="btns"><a href="https://github.com/horttransua2025-arch/HortTracker/releases/latest/download/HortTracker-Setup.exe">Завантажити трекер для Windows</a></div>
+            <p>Для ETS 2 та ATS. Встановіть один раз, далі трекер оновлюється сам.</p>
+        </section>
     </main>
 
     <div class="cookie-banner" id="cookieBanner">
