@@ -1,0 +1,14 @@
+.tb-bar{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.tb-bar h1{margin:0;font-size:1.5rem}
+#tb-open{font-size:26px;line-height:1;padding:8px 14px;border:0;border-radius:8px;background:#0072ff;color:#fff;cursor:pointer}
+#tb-menu{position:fixed;inset:0 auto 0 0;width:min(280px,85vw);z-index:2001;background:#123a78;overflow-y:auto;transform:translateX(-100%);visibility:hidden;transition:.25s}
+#tb-menu.open{transform:none;visibility:visible}
+#tb-menu strong{display:block;padding:22px;font-size:22px;color:#fff}
+#tb-menu a{display:block;padding:14px 22px;color:#fff;text-decoration:none}
+#tb-menu a:hover,#tb-menu a.on{background:#0072ff}
+#tb-shade{position:fixed;inset:0;z-index:2000;background:rgba(0,0,0,.55)}
+#tb-shade[hidden],section[data-view][hidden]{display:none}
+.tb-card{max-width:640px;margin:0 auto 14px;padding:16px;border:1px solid #1f6fb0;border-radius:10px;background:#0f2350;text-align:left}
+.tb-card small{float:right;color:#94a3b8}
+section select{padding:9px;border-radius:6px;background:#0f2350;color:#fff;border:1px solid #2ea3f2}
+main.db-page{min-height:70vh}
